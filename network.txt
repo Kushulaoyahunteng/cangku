@@ -1,0 +1,27 @@
+sudo cp /etc/netplan/*.yaml /etc/netplan/backup-$(date +%Y%m%d).yaml
+sudo nano /etc/netplan/00-installer-config.yaml  # 文件名以实际为准
+
+network:
+  version: 2
+  renderer: networkd  # 服务器用 networkd；桌面可用 NetworkManager
+  ethernets:
+    ens33:
+      dhcp4: true  # 开机自动 DHCP 获取 IPv4
+      optional: true  # 避免因获取慢导致开机卡
+
+sudo netplan apply
+sudo netplan --debug apply  # 排错用
+ip addr show ens33  # 看是否有 inet 行
+
+sudo nano /etc/sysconfig/network-scripts/ifcfg-ens33
+
+TYPE=Ethernet
+BOOTPROTO=dhcp  # DHCP 自动获取
+ONBOOT=yes      # 开机自动启用网卡
+NAME=ens33
+DEVICE=ens33
+
+sudo systemctl restart NetworkManager  # 或 network
+sudo systemctl enable NetworkManager   
+
+/etc/netplan/01-network-manager-all.yaml:10:1: Invalid YAML: aliases are not supported:
